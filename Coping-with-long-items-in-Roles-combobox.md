@@ -51,4 +51,50 @@ An option with the enlarged popup in some reason did not work either. I could en
         });
 ```
 
-An option I chose for now - displaying tooltips for individual items within the combobox and set the tooltip on the combobox itself. There is an issue, that a tooltip for an item is drawn within the popup boundaries and it is cut, when it's wider. I consider it as a reasonable solution for now.
+An option I chose for now - displaying tooltips for individual items within the combobox and set the tooltip on the combobox itself. There is an issue, that a tooltip for an item is drawn within the popup boundaries and it is cut, when it's wider. I consider it as a reasonable solution for now:
+```
+public interface JComboBoxToolTipProvider {
+    public String getToolTip();
+}
+
+public class JComboBoxToolTipProviderImpl implements JComboBoxToolTipProvider {
+    final Object value;
+    final String toolTip;
+
+    public JComboBoxToolTipProviderImpl(Object value, String toolTip) {
+        this.value = value;
+        this.toolTip = toolTip;
+    }
+
+    @Override
+    public String getToolTip() {
+        return toolTip;
+    }
+
+    @Override
+    public String toString() {
+        return value.toString();
+    }
+}
+
+public class JComboBoxItemToolTipRenderer extends DefaultListCellRenderer {
+    private final JComboBox comboBox;
+
+    public JComboBoxItemToolTipRenderer(JComboBox comboBox) {
+        this.comboBox = comboBox;
+    }
+
+    @Override
+    public Component getListCellRendererComponent(JList list, Object value,                                                   int index, boolean isSelected, boolean cellHasFocus) {
+        JComponent component = (JComponent) super.getListCellRendererComponent(list, value, index, isSelected,                 cellHasFocus);
+        String toolTipText = null;
+        if (value instanceof JComboBoxToolTipProvider) {
+            JComboBoxToolTipProvider toolTipProvider = (JComboBoxToolTipProvider) value;
+            toolTipText = toolTipProvider.getToolTip();
+        }
+        list.setToolTipText(toolTipText);
+        comboBox.setToolTipText(toolTipText);
+        return component;
+    }
+}
+```
