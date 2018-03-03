@@ -20,6 +20,35 @@ An option with a dialog is most reliable, but outstanding the current approach -
 
 An option with extended BasicComboBoxUI did not work well in my case.
 
-An option with the enlarged popup in some reason did not work either. I could enlarge a width of the popup, but not the width of its containing list.
+An option with the enlarged popup in some reason did not work either. I could enlarge a width of the popup, but not the width of its containing list:
+```
+        functionRoles.addPopupMenuListener(new PopupMenuListener() {
+            @Override
+            public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
+                JComboBox box = (JComboBox) e.getSource();
+                Object comp = box.getUI().getAccessibleChild(box, 0);
+                if (!(comp instanceof JPopupMenu))
+                    return;
+                JPopupMenu popupMenu = (JPopupMenu) comp;
+                JComponent scrollPane = (JComponent) popupMenu.getComponent(0);
+                Dimension size = new Dimension();
+                size.width = box.getPreferredSize().width;
+                size.height = scrollPane.getPreferredSize().height;
+                scrollPane.setPreferredSize(size);
+                //  following line for Tiger
+                //  scrollPane.setMaximumSize(size);
+            }
+
+            @Override
+            public void popupMenuWillBecomeInvisible(PopupMenuEvent e) {
+
+            }
+
+            @Override
+            public void popupMenuCanceled(PopupMenuEvent e) {
+
+            }
+        });
+```
 
 An option I chose for now - displaying tooltips for individual items within the combobox and set the tooltip on the combobox itself. There is an issue, that a tooltip for an item is drawn within the popup boundaries and it is cut, when it's wider. I consider it as a reasonable solution for now.
