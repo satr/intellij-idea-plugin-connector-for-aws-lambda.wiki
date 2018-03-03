@@ -14,7 +14,7 @@ There are few options how this can be implemented more nice.
 * Extend BasicComboBoxUI and customize its PopUp: [workaround in the bug](https://bugs.java.com/bugdatabase/view_bug.do?bug_id=4880218). It did not work well in my case.
 * Enlarge the popup size when it is invoked: [example](https://stackoverflow.com/a/956078/2897506).
  in some reason did not work either. I could enlarge a width of the popup, but not the width of its containing list:
-```
+```Java
 functionRoles.addPopupMenuListener(new PopupMenuListener() {
     @Override
     public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
@@ -52,7 +52,18 @@ functionRoles.addPopupMenuListener(new PopupMenuListener() {
 
 ![](https://github.com/satr/intellij-idea-plugin-connector-for-aws-lambda/blob/master/docs/images/dropdown-length-issue/dropdown-with-tooltip.jpg?raw=true)
 
-```
+```Java
+
+private JComboBox functionRoles;
+. . .
+functionRoles.setRenderer(new JComboBoxItemToolTipRenderer(functionRoles));
+. . .
+functionRoles.removeAllItems();
+for(RoleEntity entity : roles) {
+   functionRoles.addItem(new JComboBoxToolTipProviderImpl(entity.getName(), entity.toString()));
+}
+. . .
+
 public interface JComboBoxToolTipProvider {
     public String getToolTip();
 }
